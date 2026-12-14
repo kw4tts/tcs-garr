@@ -433,6 +433,8 @@ class ListCertificatesCommand(BaseCommand):
                         pytz.utc.localize(expire_date_naive) if expire_date_naive.tzinfo is None else expire_date_naive
                     )
 
+                self.logger.info(f"From_date {from_date}, current_date {current_date}, to_date {to_date}, expire_date_naive {expire_date}, expire_date {expire_date}")
+
                 if (from_date is None or expire_date <= from_date) and (to_date is None or expire_date < to_date):
                     filtered_certificates.append(cert)
 
