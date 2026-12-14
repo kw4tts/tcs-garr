@@ -10,12 +10,13 @@ from tcs_garr.commands.list_certificates import ListCertificatesCommand
 from tcs_garr.harica_client import HaricaClient
 from tcs_garr.utils import CertificateStatus
 
-# "Now" returned by `execute` after the pytz to zoneinfo migration under test.
+# "Now" returned by `execute` after the pytz to zoneinfo migration.
 DEMO_FIXED_NOW = datetime(2026, 12, 13, 12, 0, 0)
 DEMO_CERT_DN = "CN=cert.example.org"
 
 def iso(value):
     return value.isoformat()
+
 
 class TestFullInfo(unittest.TestCase):
     def setUp(self):
@@ -76,8 +77,8 @@ class TestAdminStatuses(unittest.TestCase):
 
 class ListCertificatesExecuteTests(unittest.TestCase):
     """
-    These tests are written before the pytz to zoneinfo migrate and
-    should work before and after the migration.
+    These tests are written before the pytz to zoneinfo migration,
+    should work idempotently before and after the migration.
     """
 
     def _run(self, certificates, expired_since=None, expiring_in=None, export=None):
