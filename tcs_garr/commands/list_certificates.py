@@ -3,7 +3,7 @@ import os
 import re
 from datetime import datetime, timedelta
 
-import pytz
+import zoneinfo
 from colorama import Fore, Style
 from dateutil import parser
 from tabulate import tabulate
@@ -371,7 +371,7 @@ class ListCertificatesCommand(BaseCommand):
         output_folder = self.harica_config.output_folder
 
         # Get the current UTC date and time
-        current_date = pytz.utc.localize(datetime.now())
+        current_date = datetime.now(tz=zoneinfo.ZoneInfo("UTC"))
 
         # Calculate the date range based on expired_since or expiring_in arguments, if provided
         from_date = current_date - timedelta(days=self.args.expired_since) if self.args.expired_since is not None else None
@@ -426,11 +426,11 @@ class ListCertificatesCommand(BaseCommand):
             for cert in certificates:
                 expire_date_str = cert.get("certificateValidTo", "")
                 if not expire_date_str or expire_date_str == datetime.min.replace(microsecond=0).isoformat():
-                    expire_date = datetime.min.replace(tzinfo=pytz.utc)
+                    expire_date = datetime.min.replace(tzinfo=zoneinfo.ZoneInfo("UTC"))
                 else:
                     expire_date_naive = parser.isoparse(expire_date_str)
                     expire_date = (
-                        pytz.utc.localize(expire_date_naive) if expire_date_naive.tzinfo is None else expire_date_naive
+                        expire_date_naive.replace(tzinfo=zoneinfo.ZoneInfo("UTC")) if expire_date_naive.tzinfo is None else expire_date_naive
                     )
 
                 self.logger.info(f"From_date {from_date}, current_date {current_date}, to_date {to_date}, expire_date_naive {expire_date}, expire_date {expire_date}")
@@ -463,10 +463,11 @@ class ListCertificatesCommand(BaseCommand):
             # Parse the expiration date and convert to UTC - handle empty/None values
             expire_date_str = item.get("certificateValidTo", "")
             if not expire_date_str or expire_date_str == datetime.min.replace(microsecond=0).isoformat():
-                expire_date = datetime.min.replace(tzinfo=pytz.utc)
+                expire_date = datetime.min.replace(tzinfo=zoneinfo.ZoneInfo("UTC"))
             else:
                 expire_date_naive = parser.isoparse(expire_date_str)
-                expire_date = pytz.utc.localize(expire_date_naive) if expire_date_naive.tzinfo is None else expire_date_naive
+                expire_date = expire_date_naive.replace(tzinfo=zoneinfo.ZoneInfo("UTC")) if expire_date_naive.tzinfo is None else expire_date_naive
+
 
             # Filter certificates based on the provided date range
             if (from_date is None or expire_date <= from_date) and (to_date is None or expire_date < to_date):

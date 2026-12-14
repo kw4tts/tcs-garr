@@ -117,7 +117,9 @@ class ListCertificatesExecuteTests(unittest.TestCase):
             patch("tcs_garr.commands.list_certificates.parser.isoparse", wraps=parser.isoparse) as isoparse,
         ):
             dt.min = datetime.min
-            dt.now.return_value = DEMO_FIXED_NOW
+            # Return an aware "now" when the code calls datetime.now(tz=...) (production behavior);
+            # naive otherwise, like the stdlib.
+            dt.now.side_effect = lambda tz=None: DEMO_FIXED_NOW.replace(tzinfo=tz) if tz else DEMO_FIXED_NOW
             command.execute()
         return isoparse
 
